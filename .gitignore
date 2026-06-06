@@ -21,3 +21,6 @@ logs/
 .pytest_cache/
 htmlcov/
 .coverage
+
+# Local agent/editor config
+.claude/

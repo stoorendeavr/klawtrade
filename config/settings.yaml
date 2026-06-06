@@ -64,6 +64,39 @@ strategy:
     scan_for_new: false
     max_universe_size: 25
 
+  # Optional AI-powered signal generation.
+  # Leave enabled=false for the default deterministic rule-based bot.
+  # To activate: set enabled=true and provide an api_key (or export
+  # ANTHROPIC_API_KEY / OPENAI_API_KEY). All AI signals still pass
+  # through the same 14-check risk gate.
+  ai:
+    enabled: false
+    provider: "anthropic"        # "anthropic", "openai", or "local"
+    api_key: ""                  # blank = read from env var
+    model: ""                    # blank = provider default
+    base_url: ""                 # required for provider=local
+                                  #   Ollama:    http://localhost:11434/v1
+                                  #   LM Studio: http://localhost:1234/v1
+    temperature: 0.0             # 0 = deterministic (recommended)
+    max_tokens: 1024
+    timeout_seconds: 30
+    min_confidence: 0.75         # stricter than rules (0.70)
+    require_rule_confirmation: true  # cross-validate with an indicator
+    max_daily_cost_usd: 10.0     # hard cap on LLM spend per day
+    cache_ttl_seconds: 60        # coalesce calls per symbol
+    # Analyze the full watchlist in a single LLM call instead of
+    # one-call-per-symbol. Cuts API spend ~10x on a 10-symbol
+    # watchlist, and lets the model see cross-symbol context (e.g.
+    # sector rotation).
+    batch_symbols: false
+    batch_max_symbols: 10
+
+  # Toggle the classic rule strategies. You can run AI-only by setting
+  # both of these to false and ai.enabled = true.
+  rules:
+    momentum: true
+    mean_reversion: true
+
 portfolio:
   starting_capital: 100000
   benchmark: "SPY"

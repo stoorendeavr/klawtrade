@@ -34,8 +34,10 @@ from src.storage.models import (
     Position,
     TradeSignal,
 )
+from src.ai.provider import get_ai_provider
 from src.strategy.engine import StrategyEngine
-from src.strategy.rules import momentum, mean_reversion
+from src.strategy.rules import mean_reversion, momentum
+from src.strategy.rules.ai_strategy import AIStrategy, AIStrategyConfig
 from src.utils.logging import setup_logging
 from src.utils.time_utils import is_market_open, time_until_market_open
 
@@ -116,9 +118,63 @@ class KlawTrade:
         self.aggregator = MarketDataAggregator(provider=data_provider)
         logger.info("Market data aggregator initialised (simulated)")
 
-        # Strategy engine
+        # Strategy engine — wire up rule strategies + optional AI strategy.
+        strategies: list[object] = []
+        rules_cfg = self.config.strategy.rules
+        if rules_cfg.momentum:
+            strategies.append(momentum)
+        if rules_cfg.mean_reversion:
+            strategies.append(mean_reversion)
+
+        ai_cfg = self.config.strategy.ai
+        if ai_cfg.enabled:
+            provider = get_ai_provider(
+                provider=ai_cfg.provider,
+                api_key=ai_cfg.api_key,
+                model=ai_cfg.model or None,
+                temperature=ai_cfg.temperature,
+                max_tokens=ai_cfg.max_tokens,
+                timeout_seconds=ai_cfg.timeout_seconds,
+                base_url=ai_cfg.base_url or None,
+            )
+            if provider is not None:
+                ai_strategy = AIStrategy(
+                    provider=provider,
+                    config=AIStrategyConfig(
+                        enabled=True,
+                        provider=ai_cfg.provider,
+                        api_key=ai_cfg.api_key,
+                        model=ai_cfg.model,
+                        base_url=ai_cfg.base_url,
+                        temperature=ai_cfg.temperature,
+                        max_tokens=ai_cfg.max_tokens,
+                        timeout_seconds=ai_cfg.timeout_seconds,
+                        min_confidence=ai_cfg.min_confidence,
+                        require_rule_confirmation=ai_cfg.require_rule_confirmation,
+                        max_daily_cost_usd=ai_cfg.max_daily_cost_usd,
+                        cache_ttl_seconds=ai_cfg.cache_ttl_seconds,
+                        batch_symbols=ai_cfg.batch_symbols,
+                        batch_max_symbols=ai_cfg.batch_max_symbols,
+                    ),
+                )
+                strategies.append(ai_strategy)
+                logger.info(
+                    "AI strategy enabled",
+                    extra={"provider": ai_cfg.provider, "model": provider.model},
+                )
+            else:
+                logger.warning(
+                    "AI strategy enabled in config but no API key available; "
+                    "falling back to rule-based trading only."
+                )
+
+        if not strategies:
+            # Safety: never run the engine with zero strategies.
+            logger.warning("No strategies configured; defaulting to momentum.")
+            strategies.append(momentum)
+
         self.strategy_engine = StrategyEngine(
-            strategies=[momentum, mean_reversion],
+            strategies=strategies,
             risk_manager=self.risk_manager,
         )
         logger.info(

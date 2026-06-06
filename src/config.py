@@ -109,11 +109,64 @@ class UniverseConfig(BaseModel):
     max_universe_size: int = 25
 
 
+class AIConfig(BaseModel):
+    """Configuration for the optional AI-powered strategy.
+
+    Leave ``enabled=False`` (default) for pure rule-based trading.
+    Set ``api_key`` or export ``ANTHROPIC_API_KEY`` / ``OPENAI_API_KEY``
+    to activate the AI bot.
+    """
+
+    enabled: bool = False
+    provider: str = "anthropic"
+    api_key: str = ""
+    model: str = ""
+    base_url: str = ""  # optional override for local/self-hosted LLMs
+    temperature: float = 0.0
+    max_tokens: int = 1024
+    timeout_seconds: int = 30
+    min_confidence: float = 0.75
+    require_rule_confirmation: bool = True
+    max_daily_cost_usd: float = 10.0
+    cache_ttl_seconds: int = 60
+    batch_symbols: bool = False  # batch the whole watchlist into one call
+    batch_max_symbols: int = 10
+
+    @field_validator("provider")
+    @classmethod
+    def validate_provider(cls, v: str) -> str:
+        supported = ("anthropic", "openai", "local")
+        if v not in supported:
+            raise ValueError(
+                f"ai.provider must be one of {supported}, got {v!r}"
+            )
+        return v
+
+    @field_validator("temperature")
+    @classmethod
+    def clamp_temperature(cls, v: float) -> float:
+        return max(0.0, min(1.0, v))
+
+    @field_validator("min_confidence")
+    @classmethod
+    def clamp_confidence(cls, v: float) -> float:
+        return max(0.0, min(1.0, v))
+
+
+class RulesConfig(BaseModel):
+    """Which classic rule strategies to run alongside AI (if any)."""
+
+    momentum: bool = True
+    mean_reversion: bool = True
+
+
 class StrategyConfig(BaseModel):
     llm: LLMConfig = LLMConfig()
     analysis: AnalysisConfig = AnalysisConfig()
     signals: SignalsConfig = SignalsConfig()
     universe: UniverseConfig = UniverseConfig()
+    ai: AIConfig = AIConfig()
+    rules: RulesConfig = RulesConfig()
 
 
 class PortfolioConfig(BaseModel):
