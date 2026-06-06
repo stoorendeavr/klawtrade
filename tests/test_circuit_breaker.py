@@ -4,8 +4,8 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from src.risk.circuit_breaker import CircuitBreaker, HaltReason
-from src.risk.limits import RiskLimits
+from klawtrade.risk.circuit_breaker import CircuitBreaker, HaltReason
+from klawtrade.risk.limits import RiskLimits
 
 
 def _limits(**overrides) -> RiskLimits:

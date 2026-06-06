@@ -103,7 +103,7 @@ Signal Generation ──> Risk Gate (14 checks) ──> Circuit Breaker (7 trigg
 ```
 
 ```
-src/
+klawtrade/
   main.py                 # Orchestrator loop
   cli.py                  # CLI entry point
   config.py               # Pydantic config loader

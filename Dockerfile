@@ -13,7 +13,7 @@ RUN uv sync --frozen --no-dev
 
 # Copy application code
 COPY config/ config/
-COPY src/ src/
+COPY klawtrade/ klawtrade/
 
 # Create logs directory
 RUN mkdir -p logs data
@@ -26,4 +26,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8080/api/state')" || exit 1
 
 # Run the trading system
-CMD ["uv", "run", "python", "-m", "src"]
+CMD ["uv", "run", "python", "-m", "klawtrade"]

@@ -4,9 +4,9 @@ from datetime import datetime, timezone
 
 import pytest
 
-from src.risk.limits import RiskLimits
-from src.risk.position_sizer import PositionSizer
-from src.storage.models import (
+from klawtrade.risk.limits import RiskLimits
+from klawtrade.risk.position_sizer import PositionSizer
+from klawtrade.storage.models import (
     PortfolioState,
     Position,
     SignalAction,

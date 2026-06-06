@@ -4,10 +4,10 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 
-from src.risk.circuit_breaker import CircuitBreaker
-from src.risk.limits import RiskLimits
-from src.risk.manager import RiskManager
-from src.storage.models import (
+from klawtrade.risk.circuit_breaker import CircuitBreaker
+from klawtrade.risk.limits import RiskLimits
+from klawtrade.risk.manager import RiskManager
+from klawtrade.storage.models import (
     MarketSnapshot,
     PortfolioState,
     Position,

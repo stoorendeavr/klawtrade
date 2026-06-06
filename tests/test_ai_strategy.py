@@ -19,9 +19,9 @@ from dataclasses import replace
 from datetime import datetime, timezone
 from typing import Any
 
-from src.ai.provider import AIProvider, AIResponse
-from src.storage.models import MarketSnapshot, PortfolioState, Position, SignalAction
-from src.strategy.rules.ai_strategy import (
+from klawtrade.ai.provider import AIProvider, AIResponse
+from klawtrade.storage.models import MarketSnapshot, PortfolioState, Position, SignalAction
+from klawtrade.strategy.rules.ai_strategy import (
     AIStrategy,
     AIStrategyConfig,
     _validate_stop,
